@@ -7,7 +7,13 @@
   makeDesktopItem,
   wrapGAppsHook3,
   patchelfUnstable,
-  alsa-lib
+  alsa-lib,
+  ffmpeg_7,
+  curl,
+  libva,
+  pciutils,
+  libGL,
+  pipewire
 }: 
 
 let
@@ -53,11 +59,11 @@ in
 
       runHook postInstall
     '';
-    #preFixup = ''
-    #  gappsWrapperArgs+=(
-    #    --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ ffmpeg_7 ]}"
-    #  )
-    #'';
+    preFixup = ''
+      gappsWrapperArgs+=(
+        --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ ffmpeg_7 ]}"
+      )
+    '';
     meta = {
       description = "Zen is a firefox-based browser with the aim of pushing your productivity to a new level!";
       homepage = "https://zen-browser.app";
@@ -71,14 +77,14 @@ in
     
     # autoPatchelfHook stuff
     runtimeDependencies = [
-      #curl
-      #libva.out
-      #pciutils
-      #libGL
+      curl
+      libva.out
+      pciutils
+      libGL
     ];
     appendRunpaths = [
-      #"${libGL}/lib"
-      #"${pipewire}/lib"
+      "${libGL}/lib"
+      "${pipewire}/lib"
     ];
     patchelfFlags = [ "--no-clobber-old-sections" ];
 

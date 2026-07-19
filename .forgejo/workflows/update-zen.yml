@@ -1,0 +1,51 @@
+name: update-zen
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: update-zen
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    container:
+      image: git.turnerservices.cloud/thadigus/nixos-playground-devcontainer:latest
+      credentials:
+        username: ${{ github.repository_owner }}
+        password: ${{ secrets.PACKAGE_TOKEN }}
+    env:
+      SERVER: ${{ github.server_url }}
+      REPO: ${{ github.repository }}
+      REF: ${{ github.ref_name }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - name: Clone repository
+        run: |
+          git config --global --add safe.directory "$(pwd)"
+          git clone --branch "$REF" "https://x-access-token:${TOKEN}@${SERVER#https://}/${REPO}.git" .
+
+      - name: Check upstream and refresh sources.json
+        id: update
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: ./.forgejo/update.sh
+
+      - name: Smoke-build
+        if: steps.update.outputs.changed == 'true'
+        run: nix build .#packages.x86_64-linux.zen-browser --print-build-logs --option sandbox false
+
+      - name: Commit the bump
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          git config user.name  "zen-bot"
+          git config user.email "zen-bot@turnerservices.cloud"
+          git add sources.json
+          git commit -m "${{ steps.update.outputs.commit_message }}"
+          git push origin "HEAD:${REF}"
