@@ -29,7 +29,7 @@ jobs:
       - name: Clone repository
         run: |
           git config --global --add safe.directory "$(pwd)"
-          git clone --branch "$REF" "https://x-access-token:${TOKEN}@${SERVER#https://}/${REPO}.git" .
+          git clone --branch "$REF" "${SERVER}/${REPO}.git" .
 
       - name: Check upstream and refresh sources.json
         id: update
@@ -48,4 +48,4 @@ jobs:
           git config user.email "zen-bot@turnerservices.cloud"
           git add sources.json
           git commit -m "${{ steps.update.outputs.commit_message }}"
-          git push origin "HEAD:${REF}"
+          git push "${SERVER%%://*}://${{ github.repository_owner }}:${{ secrets.PACKAGE_TOKEN }}@${SERVER#*://}/${REPO}.git" "HEAD:${REF}"
