@@ -1,0 +1,36 @@
+name: build-check
+
+on:
+  push:
+    paths:
+      - "default.nix"
+      - "flake.nix"
+      - "sources.json"
+      - ".forgejo/workflows/build-check.yml"
+  workflow_dispatch: {}
+
+concurrency:
+  group: build-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: git.turnerservices.cloud/thadigus/nixos-playground-devcontainer:latest
+      credentials:
+        username: ${{ github.repository_owner }}
+        password: ${{ secrets.PACKAGE_TOKEN }}
+    env:
+      SERVER: ${{ github.server_url }}
+      REPO: ${{ github.repository }}
+      REF: ${{ github.ref_name }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - name: Clone repository
+        run: |
+          git config --global --add safe.directory "$(pwd)"
+          git clone --branch "$REF" "https://x-access-token:${TOKEN}@${SERVER#https://}/${REPO}.git" .
+
+      - name: Build
+        run: nix build .#packages.x86_64-linux.zen-browser -L --option sandbox false
