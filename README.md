@@ -3,7 +3,7 @@
 > [!NOTE]
 > **Canonical source:** This repository lives on our self-hosted (not public) Forgejo instance at **`git.turnerservices.cloud`**. Public mirrors on **GitHub**, **GitLab**, and **Codeberg** are **read-only**. I try to monitor the issues and discussions on these repositories as much as possible.
 
-A simple Zen Browser Nix flake that was primarily copied from [this popular community flake](https://github.com/0xc000022070/zen-browser-flake) in an attempt to learn how to make my first flake. This flake is not home-manager compatible and does not have any customization features at this time. It project simply installs the latest binary from the [Zen Browser GitHub releases page](https://github.com/zen-browser/desktop/releases) to your system. I wanted to build a simple flake that I could trust to simply deliver the binary to my Nix systems. 
+A simple Zen Browser Nix flake that was primarily copied from [this popular community flake](https://github.com/0xc000022070/zen-browser-flake) in an attempt to learn how to make my first flake. This flake is not home-manager compatible and does not have any customization features at this time. This project simply installs the latest binary from the [Zen Browser GitHub releases page](https://github.com/zen-browser/desktop/releases) to your system. I wanted to build a simple flake that I could trust to deliver the binary to my Nix systems. 
 
 CI runs on my self hosted infrastructure to routinely check for the latest release version, and update this flake accordingly. Tracking this flake should keep Zen Browser up to date within a day or so.
 
