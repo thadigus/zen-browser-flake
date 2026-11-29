@@ -41,6 +41,8 @@ jobs:
         if: steps.update.outputs.changed == 'true'
         run: nix build .#packages.x86_64-linux.zen-browser --print-build-logs --option sandbox false
 
+      # Push with the job's own token, which can write to this repository.
+      # PACKAGE_TOKEN (the registry credential above) is refused with a 403.
       - name: Commit the bump
         if: steps.update.outputs.changed == 'true'
         run: |
@@ -48,4 +50,4 @@ jobs:
           git config user.email "zen-bot@turnerservices.cloud"
           git add sources.json
           git commit -m "${{ steps.update.outputs.commit_message }}"
-          git push "${SERVER%%://*}://${{ github.repository_owner }}:${{ secrets.PACKAGE_TOKEN }}@${SERVER#*://}/${REPO}.git" "HEAD:${REF}"
+          git push "${SERVER%%://*}://${{ github.repository_owner }}:${TOKEN}@${SERVER#*://}/${REPO}.git" "HEAD:${REF}"
